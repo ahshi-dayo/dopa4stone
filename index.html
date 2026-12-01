@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ドパ4目並べ</title>
+    <!-- リンクカード（OGP）。画像は public/ogp.png（scripts/make-ogp.py で作る）。URL は公開先の絶対パスで書く -->
+    <meta name="description" content="最初から2つブロックが置いてある、ちょっと変わった四目並べ。ブラウザですぐ遊べます。CPU対戦、URLを送って2人対戦も。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ドパ4目並べ" />
+    <meta property="og:title" content="ドパ4目並べ" />
+    <meta property="og:description" content="最初から2つブロックが置いてある、ちょっと変わった四目並べ。ブラウザですぐ遊べます。CPU対戦、URLを送って2人対戦も。" />
+    <meta property="og:url" content="https://ahshi-dayo.github.io/dopa4stone/" />
+    <meta property="og:image" content="https://ahshi-dayo.github.io/dopa4stone/ogp.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ドパ4目並べ：ネオンの盤面で赤が斜めに4つ並んだところ" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>*{box-sizing:border-box}html,body{margin:0}body{color:#e8e8ff;touch-action:manipulation;background:#0b0b16;font-family:system-ui,Hiragino Sans,Yu Gothic,sans-serif;overflow-x:hidden}#app{flex-direction:column;gap:12px;max-width:520px;margin:0 auto;padding:12px 16px 24px;display:flex}h1{text-align:center;text-shadow:0 0 12px #ff3df0,0 0 32px #7a3dff;margin:0;font-size:1.4rem}#status{--glow:#b98cff;color:#f0eaff;min-height:2.6rem;text-shadow:0 0 10px var(--glow);border:1px solid #0000;border-radius:999px;justify-content:center;align-items:center;gap:10px;padding:4px 16px;font-size:1.3rem;font-weight:700;display:flex;position:relative}[data-turn=red] #status{--glow:#ff3358;color:#ffc2cf}[data-turn=blue] #status{--glow:#1fc8ff;color:#c2f1ff}[data-status=playing] #status{border-color:color-mix(in srgb, var(--glow) 55%, transparent);box-shadow:0 0 8px color-mix(in srgb, var(--glow) 25%, transparent), inset 0 0 8px color-mix(in srgb, var(--glow) 12%, transparent)}[data-status=playing] #status:before{content:"";border-radius:inherit;pointer-events:none;opacity:.5;box-shadow:0 0 20px color-mix(in srgb, var(--glow) 50%, transparent), inset 0 0 14px color-mix(in srgb, var(--glow) 25%, transparent);animation:4s ease-in-out infinite breathe;position:absolute;inset:-1px}@keyframes breathe{0%,to{opacity:0}50%{opacity:1}}#turn-chip{border:2px solid var(--glow);width:1.6rem;height:1.6rem;box-shadow:0 0 10px var(--glow), inset 0 0 8px var(--glow);border-radius:50%;flex:none}#turn-chip[data-color=red]{background:radial-gradient(circle,#0000 0 28%,#ffe0e8 30% 44%,#0000 48%)}#turn-chip[data-color=blue]{background:linear-gradient(45deg,#0000 43%,#dcf8ff 43% 57%,#0000 57%),linear-gradient(-45deg,#0000 43%,#dcf8ff 43% 57%,#0000 57%)}#turn-chip[data-color=none]{box-shadow:none;background:#4a4a58}[data-status=won] #status,[data-status=draw] #status{border-color:var(--glow);background:color-mix(in srgb, var(--glow) 14%, #0b0b16);box-shadow:0 0 26px color-mix(in srgb, var(--glow) 65%, transparent), inset 0 0 16px color-mix(in srgb, var(--glow) 30%, transparent);text-shadow:0 0 8px var(--glow), 0 0 22px var(--glow);color:#fff;font-size:1.7rem}#board-wrap{width:100%}#board{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer;display:block}.row{align-items:center;gap:8px;display:flex}button{font:inherit;color:#f0eaff;cursor:pointer;background:#12102a;border:1px solid #7a3dff;border-radius:8px;min-height:44px;padding:10px 16px;transition:box-shadow .2s,background .2s;box-shadow:0 0 8px #7a3dff73,inset 0 0 8px #7a3dff26}button:hover{background:#1c1842;box-shadow:0 0 14px #a064ffb3,inset 0 0 10px #a064ff40}button:focus-visible,#board:focus-visible{outline-offset:2px;outline:2px solid #1fc8ff}#restart{text-shadow:0 0 8px #ff3df0;border-color:#ff3df0;width:100%;font-weight:700;box-shadow:0 0 10px #ff3df080,inset 0 0 10px #ff3df026}#restart:hover{box-shadow:0 0 18px #ff3df0cc,inset 0 0 12px #ff3df04d}#kifu-box{background:#0f0d22;border:1px solid #7a3dff99;border-radius:8px;padding:8px 12px;box-shadow:0 0 10px #7a3dff40,inset 0 0 10px #7a3dff14}#kifu-box h2{color:#c9b8ff;margin:0 0 4px;font-size:.85rem}#kifu{word-break:break-all;min-height:1.4em;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem}#legend{color:#b9aee0;margin:0;font-size:.75rem}#build{text-align:center;color:#8a82b0;margin:0;font-size:.7rem}[hidden]{display:none!important}.screen{flex-direction:column;gap:12px;display:flex}.menu{gap:14px;margin-top:8px}.menu button,.wide{width:100%;min-height:52px;font-weight:700}.menu button small{color:#b9aee0;font-size:.75rem;font-weight:400;display:block}button:disabled{cursor:default;opacity:.5;box-shadow:none}button:disabled:hover{box-shadow:none;background:#12102a}.lead{text-align:center;text-shadow:0 0 10px #7a3dff;margin:0;font-size:1.05rem;line-height:1.6}.sub{text-align:center;color:#c9b8ff;margin:0;font-size:.9rem}#notice{text-align:center;color:#ffe9a8;text-shadow:0 0 8px #ffb02e;background:#ffb02e14;border:1px solid #ffb02e8c;border-radius:8px;margin:0;padding:6px 10px;font-size:.95rem}#share-box{background:#0f0d22;border:1px solid #1fc8ff99;border-radius:8px;flex-direction:column;gap:8px;padding:10px 12px;display:flex;box-shadow:0 0 10px #1fc8ff40,inset 0 0 10px #1fc8ff14}#share-url{width:100%;min-width:0;font:inherit;color:#dcf8ff;background:#07060f;border:1px solid #1fc8ff80;border-radius:6px;min-height:44px;padding:10px 8px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}#share-box .row button{flex:1}#message-text{white-space:pre-line}.choice{background:#0f0d22;border:1px solid #7a3dff99;border-radius:8px;min-width:0;margin:0;padding:10px 12px 12px;box-shadow:0 0 10px #7a3dff40,inset 0 0 10px #7a3dff14}.choice legend{color:#c9b8ff;padding:0 6px;font-size:.9rem}.seg{gap:8px;display:flex}.seg button{flex:1;min-width:0;padding:10px 4px}.seg button[aria-pressed=true]{color:#fff;text-shadow:0 0 8px #ff3df0;background:#2a1240;border-color:#ff3df0;font-weight:700;box-shadow:0 0 14px #ff3df0b3,inset 0 0 10px #ff3df04d}.seg button[data-color=red][aria-pressed=true]{text-shadow:0 0 8px #ff3358;border-color:#ff3358;box-shadow:0 0 14px #ff3358b3,inset 0 0 10px #ff33584d}.seg button[data-color=blue][aria-pressed=true]{text-shadow:0 0 8px #1fc8ff;background:#0d2a40;border-color:#1fc8ff;box-shadow:0 0 14px #1fc8ffb3,inset 0 0 10px #1fc8ff4d}#status{transition:color .35s,border-color .35s,background-color .35s,text-shadow .35s,font-size .2s}#turn-chip{transition:border-color .35s,box-shadow .35s}#topbar{grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;display:grid}[data-screen=title] #topbar h1,[data-screen=join] #topbar h1{visibility:hidden}.icon-btn{border-radius:50%;place-items:center;width:44px;height:44px;min-height:44px;padding:0;display:grid}.gear{border:3px dotted #e8dcff;border-radius:50%;width:20px;height:20px;box-shadow:0 0 6px #b98cff,inset 0 0 0 4px #12102a,inset 0 0 0 7px #e8dcff}.spk{width:22px;height:18px;position:relative}.spk:before{content:"";clip-path:polygon(0 25%,45% 25%,100% 0,100% 100%,45% 75%,0 75%);transform-origin:0;background:#e8dcff;width:9px;height:10px;position:absolute;top:4px;left:0;transform:scale(1.25)}.spk:after{content:"";border:2px solid #e8dcff;border-left:0;border-radius:0 10px 10px 0;width:9px;height:14px;position:absolute;top:2px;right:0}#quick-mute[data-muted=true] .spk:after{background:linear-gradient(45deg,#0000 42%,#ff6b8a 42% 58%,#0000 58%),linear-gradient(-45deg,#0000 42%,#ff6b8a 42% 58%,#0000 58%);border:0;border-radius:0;width:12px;height:12px;top:3px}#quick-mute[data-muted=true]{border-color:#ff3358}.title-stage{background:radial-gradient(at 50% 30%,#2a1050 0%,#120a2a 45%,#07060f 100%);border:1px solid #ff3df073;border-radius:16px;flex-direction:column;justify-content:center;align-items:center;gap:14px;min-height:300px;padding:36px 8px 30px;display:flex;position:relative;overflow:hidden;box-shadow:0 0 24px #ff3df040,inset 0 0 40px #7a3dff40}.title-stage.small{min-height:200px;padding:26px 8px 22px}.title-grid{transform-origin:50% 0;pointer-events:none;background-image:linear-gradient(#ff3df08c 2px,#0000 2px),linear-gradient(90deg,#1fc8ff73 2px,#0000 2px);background-size:44px 30px;height:38%;animation:3s linear infinite grid-run;position:absolute;bottom:-10%;left:-50%;right:-50%;transform:perspective(240px)rotateX(62deg);-webkit-mask-image:linear-gradient(#0000,#000 45%);mask-image:linear-gradient(#0000,#000 45%)}@keyframes grid-run{0%{background-position:0 0}to{background-position:0 30px}}.title-logo{letter-spacing:.02em;white-space:nowrap;text-align:center;margin:0;font-size:clamp(2.3rem,13vw,3.8rem);font-weight:900;line-height:1;position:relative}.title-logo span{display:inline-block}.t-dopa{color:#ffe6fb;text-shadow:0 0 6px #ff3df0,0 0 18px #ff3df0,0 0 40px #ff3df0}.t-four{color:#e6fbff;text-shadow:0 0 6px #1fc8ff,0 0 18px #1fc8ff,0 0 42px #1fc8ff;margin:0 .04em;font-size:1.35em;animation:4s ease-in-out infinite neon-breathe}.t-rest{color:#fff0f3;text-shadow:0 0 6px #ff3358,0 0 16px #ff3358,0 0 34px #ff3358;font-size:.72em}@keyframes neon-breathe{0%,to{text-shadow:0 0 6px #1fc8ff,0 0 18px #1fc8ff,0 0 30px #1fc8ff}50%{text-shadow:0 0 8px #1fc8ff,0 0 26px #1fc8ff,0 0 56px #1fc8ff}}.title-tag{color:#d9ccff;text-shadow:0 0 8px #7a3dff;margin:0;font-size:.95rem;position:relative}.title-stones{gap:10px;display:flex;position:relative}.t-stone{border:3px solid;border-radius:50%;width:34px;height:34px;animation:.5s cubic-bezier(.5,0,.75,0) both stone-in,4s ease-in-out .6s infinite stone-bob}.t-stone:nth-child(2){animation-delay:.12s,.9s}.t-stone:nth-child(3){animation-delay:.24s,1.2s}.t-stone:nth-child(4){animation-delay:.36s,1.5s}.t-stone.red{background:radial-gradient(circle,#0000 0 26%,#ffe0e8 28% 42%,#0000 46%);border-color:#ff3358;box-shadow:0 0 10px #ff3358,inset 0 0 8px #ff3358}.t-stone.blue{background:linear-gradient(45deg,#0000 43%,#dcf8ff 43% 57%,#0000 57%),linear-gradient(-45deg,#0000 43%,#dcf8ff 43% 57%,#0000 57%);border-color:#1fc8ff;box-shadow:0 0 10px #1fc8ff,inset 0 0 8px #1fc8ff}@keyframes stone-in{0%{opacity:0;transform:translateY(-120px)}to{opacity:1;transform:none}}@keyframes stone-bob{0%,to{transform:none}50%{transform:translateY(-4px)}}.start-btn{letter-spacing:.1em;color:#fff;text-shadow:0 0 8px #ff3df0;background:linear-gradient(#2a1240,#150a26);border-color:#ff3df0;min-height:60px;font-size:1.3rem;box-shadow:0 0 16px #ff3df099,inset 0 0 14px #ff3df04d}.start-btn:hover{background:linear-gradient(#3a1658,#1c0c34);box-shadow:0 0 26px #ff3df0d9,inset 0 0 16px #ff3df066}#settings{color:#e8e8ff;background:#0f0d22;border:1px solid #7a3dff;border-radius:12px;width:min(420px,100vw - 32px);padding:0;box-shadow:0 0 30px #7a3dff8c}#settings::backdrop{background:#03020ab3}.settings-body{flex-direction:column;gap:14px;padding:16px;display:flex}.settings-body h2{text-align:center;text-shadow:0 0 10px #ff3df0;margin:0;font-size:1.2rem}.set-row{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;display:flex}.set-row small{color:#b9aee0;font-size:.75rem;display:block}.set-row label{flex:100%}#set-volume{accent-color:#ff3df0;width:100%;height:44px}.set-select{width:100%;min-height:44px;font:inherit;color:#e8e8ff;background:#1a1538;border:1px solid #7a3dff;border-radius:8px;padding:0 10px}.set-select:focus-visible{outline-offset:2px;outline:2px solid #ff3df0}.toggle{min-width:7.5em}.toggle[aria-pressed=true]{text-shadow:0 0 8px #ff3df0;background:#2a1240;border-color:#ff3df0}:root[data-reduced-fx=true] *,:root[data-reduced-fx=true] :before,:root[data-reduced-fx=true] :after{animation:none!important}</style>
+    <script type="module" crossorigin src="/dopa4stone/assets/index-DNyHrqCy.js"></script>
+  </head>
+  <body>
+    <main id="app" data-status="playing" data-turn="red" data-screen="title">
+      <header id="topbar">
+        <button id="quick-mute" type="button" class="icon-btn" aria-pressed="false" aria-label="ミュート" data-muted="false">
+          <span class="spk" aria-hidden="true"></span>
+        </button>
+        <h1>ドパ4目並べ</h1>
+        <button id="open-settings" type="button" class="icon-btn" aria-label="設定" aria-haspopup="dialog">
+          <span class="gear" aria-hidden="true"></span>
+        </button>
+      </header>
+
+      <!-- タイトル：このタップで音を許可する -->
+      <section id="screen-title" class="screen" aria-label="タイトル">
+        <div class="title-stage">
+          <div class="title-grid" aria-hidden="true"></div>
+          <div class="title-stones" aria-hidden="true">
+            <span class="t-stone red"></span><span class="t-stone blue"></span><span class="t-stone red"></span><span class="t-stone blue"></span>
+          </div>
+          <p class="title-logo" aria-hidden="true"><span class="t-dopa">ドパ</span><span class="t-four">4</span><span class="t-rest">目並べ</span></p>
+          <p class="title-tag">一瞬で決まる、ネオンの四目並べ</p>
+        </div>
+        <button id="title-start" type="button" class="wide start-btn">スタート</button>
+        <p class="sub">音が出ます（右上でミュート・設定）</p>
+      </section>
+
+      <!-- 招待リンクから来た人：音の許可のために 1 回だけ押してもらう -->
+      <section id="screen-join" class="screen" aria-label="対戦に参加" hidden>
+        <div class="title-stage small">
+          <p class="title-logo" aria-hidden="true"><span class="t-dopa">ドパ</span><span class="t-four">4</span><span class="t-rest">目並べ</span></p>
+          <p id="join-tag" class="title-tag">対戦に招待されました</p>
+        </div>
+        <button id="join-start" type="button" class="wide start-btn">対戦に参加する</button>
+        <button type="button" class="wide" data-action="back">参加せずにモード選択へ</button>
+      </section>
+
+      <!-- モード選択 -->
+      <section id="screen-mode" class="screen menu" aria-label="モード選択">
+        <button id="mode-local" type="button">ひとつの画面で2人<small>1 台を交代で使う</small></button>
+        <button id="mode-online" type="button">URLで2人対戦<small>URL を送って、別々の端末で遊ぶ</small></button>
+        <button id="mode-cpu" type="button">CPUと対戦<small>強さと先手・後手を選んで遊ぶ</small></button>
+      </section>
+
+      <!-- URLで2人対戦：部屋を作る／相手を待つ -->
+      <section id="screen-lobby" class="screen" aria-label="対戦の準備" hidden>
+        <p id="lobby-text" class="lead" role="status" aria-live="polite"></p>
+        <p id="lobby-seat" class="sub" hidden></p>
+        <p id="lobby-layout" class="sub" hidden></p>
+        <button id="create-room" type="button" class="wide">部屋を作る</button>
+        <div id="share-box" hidden>
+          <label class="sub" for="share-url">相手に送る URL</label>
+          <input id="share-url" type="text" readonly />
+          <div class="row">
+            <button id="copy-url" type="button">URLをコピー</button>
+            <button id="share-native" type="button" hidden>共有する</button>
+          </div>
+        </div>
+        <button type="button" class="wide" data-action="back">モード選択に戻る</button>
+      </section>
+
+      <!-- CPUと対戦：開始前の設定 -->
+      <section id="screen-cpu" class="screen" aria-label="CPU対戦の設定" hidden>
+        <p class="lead">CPUと対戦</p>
+        <fieldset class="choice">
+          <legend>強さ</legend>
+          <div class="seg">
+            <button type="button" data-level="weak" aria-pressed="false">よわい</button>
+            <button type="button" data-level="normal" aria-pressed="true">ふつう</button>
+            <button type="button" data-level="strong" aria-pressed="false">つよい</button>
+          </div>
+        </fieldset>
+        <fieldset class="choice">
+          <legend>あなたの色</legend>
+          <div class="seg">
+            <button type="button" data-color="red" aria-pressed="true">赤（先手）</button>
+            <button type="button" data-color="blue" aria-pressed="false">青（後手）</button>
+          </div>
+        </fieldset>
+        <button id="cpu-start" type="button" class="wide">はじめる</button>
+        <button type="button" class="wide" data-action="back">モード選択に戻る</button>
+      </section>
+
+      <!-- 対局 -->
+      <section id="screen-game" class="screen" aria-label="対局" hidden>
+        <div id="status" role="status" aria-live="polite">
+          <span id="turn-chip" data-color="red"></span>
+          <span id="turn-text">赤の番</span>
+        </div>
+        <p id="seat-line" class="sub" hidden></p>
+        <p id="notice" role="status" aria-live="polite" hidden></p>
+        <div id="board-wrap">
+          <canvas id="board" tabindex="0" role="img" aria-label="盤面。左右キーで列を選び、Enter か Space で石を置きます。A から G のキーでも置けます。"></canvas>
+        </div>
+        <button id="restart" type="button">もう一度遊ぶ</button>
+        <button id="cpu-settings" type="button" class="wide" hidden>設定を変える</button>
+        <section id="kifu-box" aria-label="棋譜">
+          <h2>棋譜</h2>
+          <div class="row">
+            <p id="kifu" style="flex: 1"></p>
+            <button id="copy" type="button">コピー</button>
+          </div>
+        </section>
+        <p id="legend">白く光る輪：最後の手</p>
+        <button type="button" class="wide" data-action="back">モード選択に戻る</button>
+      </section>
+
+      <!-- お知らせ（満員・部屋が見つからない・つながらない） -->
+      <section id="screen-message" class="screen" aria-label="お知らせ" hidden>
+        <p id="message-text" class="lead" role="alert"></p>
+        <button id="message-retry" type="button" class="wide" hidden></button>
+        <button type="button" class="wide" data-action="back">モード選択に戻る</button>
+      </section>
+
+      <p id="build"></p>
+    </main>
+
+    <dialog id="settings" aria-labelledby="settings-title">
+      <div class="settings-body">
+        <h2 id="settings-title">設定</h2>
+        <div class="set-row">
+          <label for="set-volume">音量 <output id="set-volume-out" for="set-volume">70</output></label>
+          <input id="set-volume" type="range" min="0" max="100" step="1" value="70" />
+        </div>
+        <div class="set-row">
+          <span id="mute-label">ミュート</span>
+          <button id="set-mute" type="button" class="toggle" aria-pressed="false" aria-labelledby="mute-label">オフ</button>
+        </div>
+        <div class="set-row">
+          <span id="reduced-label">演出ひかえめ<small>揺れ・光の粒・大きな光・振動を止めます</small></span>
+          <button id="set-reduced" type="button" class="toggle" aria-pressed="false" aria-labelledby="reduced-label">オフ</button>
+        </div>
+        <div class="set-row">
+          <label for="set-layout">盤面（中立ブロックの配置）<small>次の対局から変わります</small></label>
+          <select id="set-layout" class="set-select"></select>
+        </div>
+        <button id="close-settings" type="button" class="wide">閉じる</button>
+      </div>
+    </dialog>
+  </body>
+</html>
